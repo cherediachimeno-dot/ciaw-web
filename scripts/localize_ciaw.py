@@ -421,6 +421,16 @@ def split_home(body,lang,t):
     people=people.replace('<div class="profile-links">','<div class="profile-links"><a href="https://uab.academia.edu/CarlosHerediaChimeno" rel="noopener noreferrer" target="_blank">Academia.edu ↗</a>',1)
     events=sections['events'].replace('event-upcoming','event-archive').replace('<article class="event-entry event-archive','<article id="seminar" class="event-entry event-archive')
     events=re.sub('<span class="event-state" id="seminar-state">.*? · ', '<span class="event-state event-past">'+t('PAST SEMINAR|SEMINARIO CELEBRADO|SEMINARI CELEBRAT')+' · ',events)
+    events=events.replace('<h3>'+t('Innovation and Technology in Ancient History Education|Innovación y tecnología en la enseñanza de la Historia Antigua|Innovació i tecnologia en la docència de la Història Antiga')+'</h3>', '<h3>'+t('Second Conference on Innovation and Technology in Ancient History Education|II Congreso de innovación y tecnología en la enseñanza de la Historia Antigua|II Congrés d’innovació i tecnologia en la docència de la Història Antiga')+'</h3>')
+    archived=''
+    for month,day,year,title,venue in [
+        ('APR|ABR|ABR','29','2026','I Jornades de Guerra i Conflicte a l’Antiguitat','UAB'),
+        ('MAR|MAR|MAR','05','2026','Online Neurodiversity Symposium|Simposio virtual sobre neurodiversidad|Simposi virtual sobre neurodiversitat','Online|En línea|En línia'),
+        ('MAY|MAY|MAI','07–08','2025','First International Conference on Innovation and Technology in Ancient History Education|I Congreso internacional sobre innovación y tecnología en la educación de la Historia Antigua|I Congrés internacional sobre innovació i tecnologia en l’educació de la Història Antiga','UAB')]:
+        archived+=f'<article class="event-entry event-past-compact"><div class="event-date"><span>{t(month)}</span><strong>{day}</strong><small>{year}</small></div><div class="event-body"><span class="event-state event-past">{t("HELD|CELEBRADO|CELEBRAT")} · {t(venue)}</span><h3>{t(title)}</h3></div></article>'
+    pos=events.rfind('</article>')
+    assert pos>=0
+    events=events[:pos+len('</article>')]+archived+events[pos+len('</article>'):]
     highlights=re.sub(r'<a class="highlight-tile" href="#events">.*?</a>',f'''<a class="highlight-tile" href="{path('resources',lang)}">
 <span class="highlight-tag">{t('OPEN RESOURCES|RECURSOS ABIERTOS|RECURSOS OBERTS')}</span>
 <strong>{t('Three teaching guides|Tres guías docentes|Tres guies docents')}</strong>
@@ -432,7 +442,7 @@ def split_home(body,lang,t):
         ('people',5,'Team members and associates|Miembros y colaboradores|Membres i col·laboradors'),
         ('research',6,'Selected publications|Publicaciones seleccionadas|Publicacions seleccionades'),
         ('resources',3,'Teaching guides|Guías docentes|Guies docents'),
-        ('events',2,'Archived events|Actividades archivadas|Activitats arxivades')])+'</div>'+link('report','2025–2026 · '+t(LABELS['report'])))
+        ('events',5,'Archived events|Actividades archivadas|Activitats arxivades')])+'</div>'+link('report','2025–2026 · '+t(LABELS['report'])))
     neuro=block(t('One assessment, several ways to respond|Una evaluación, varias formas de responder|Una avaluació, diverses maneres de respondre'),
         '<p>'+t('In Forgotten Voices in Antiquity (GI517492), the teaching framework evolved towards flexible pathways open to everyone. Try this exercise with a Roman inscription.|En Forgotten Voices in Antiquity (GI517492), el modelo docente evolucionó hacia itinerarios flexibles abiertos a todo el alumnado. Prueba esta actividad con una inscripción romana.|A Forgotten Voices in Antiquity (GI517492), el model docent va evolucionar cap a itineraris flexibles oberts a tot l’alumnat. Prova aquesta activitat amb una inscripció romana.')+'</p><ol>'+
         ''.join('<li>'+t(s)+'</li>' for s in [
