@@ -442,12 +442,14 @@ def split_home(body,lang,t):
     report='<div class="feature"><h1>'+t(LABELS['report'])+' · 2025–2026</h1><p>'+t('Selected milestones since CIAW was founded in Catalonia in 2025.|Hitos desde la fundación de CIAW en Cataluña en 2025.|Fites des de la fundació de CIAW a Catalunya el 2025.')+'</p>'
     for when,k,txt in [
         ('07–08.05.25','events','First International Conference on Innovation and Technology in Ancient History Education · UAB'),
-        ('2025–26','research','Forgotten Voices in Antiquity · GI517492'),
+        ('09.2025–08.2026','research',t('Forgotten Voices in Antiquity · UAB Teaching Innovation Project (GI517492)|Voces olvidadas en la Antigüedad · Proyecto de innovación docente UAB (GI517492)|Veus oblidades a l’Antiguitat · Projecte d’innovació docent UAB (GI517492)')),
+        ('05.03.26','events',t('Online Neurodiversity Symposium|Simposio virtual sobre neurodiversidad|Simposi virtual sobre neurodiversitat')),
         ('29.04.26','events','I Jornades de Guerra i Conflicte a l’Antiguitat · UAB'),
         ('06.05.26','events',t('Second Conference on Innovation and Technology in Ancient History Education|II Congreso de innovación y tecnología en la enseñanza de la Historia Antigua|II Congrés d’innovació i tecnologia en la docència de la Història Antiga')),
         ('02.08.26','resources','CIAW Teaching Infographics · Zenodo'),
         ('22.09.26','journal','AI &amp; Antiquity 2.2 · Neurodiversity and Antiquity'),
-        ('24.11.26','events','Antiguitat, extrema dreta i xarxes socials')]:
+        ('24.11.26','events','Antiguitat, extrema dreta i xarxes socials'),
+        ('2026–2028','neurodiversity',t('UAB Recognition of Good Teaching Practice|Reconocimiento de buenas prácticas docentes UAB|Reconeixement de bones pràctiques docents UAB')+' · Inclusive Ancient History in the Age of AI: Marginalized Voices, Neurodiversity, and Cognitive Accessibility')]:
         report+=f'<div class="milestone"><strong>{when}</strong>{link(k,txt)}</div>'
     report+='</div>'
     return {'index':hero.replace('↓','→')+highlights+sections['priorities']+sections['outputs']+stats,
