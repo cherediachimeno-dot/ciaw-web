@@ -459,7 +459,7 @@ def split_home(body,lang,t):
         ('02.08.26','resources','CIAW Teaching Infographics · Zenodo'),
         ('22.09.26','journal','AI &amp; Antiquity 2.2 · Neurodiversity and Antiquity'),
         ('24.11.26','events','Antiguitat, extrema dreta i xarxes socials'),
-        ('2026–2028','neurodiversity',t('UAB Recognition of Good Teaching Practice|Reconocimiento de buenas prácticas docentes UAB|Reconeixement de bones pràctiques docents UAB')+' · Inclusive Ancient History in the Age of AI: Marginalized Voices, Neurodiversity, and Cognitive Accessibility')]:
+        ('09.2026–2028','neurodiversity',t('UAB Recognition of Good Teaching Practice|Reconocimiento de buenas prácticas docentes UAB|Reconeixement de bones pràctiques docents UAB')+' · Inclusive Ancient History in the Age of AI: Marginalized Voices, Neurodiversity, and Cognitive Accessibility')]:
         report+=f'<div class="milestone"><strong>{when}</strong>{link(k,txt)}</div>'
     report+='</div>'
     return {'index':hero.replace('↓','→')+highlights+sections['priorities']+sections['outputs']+stats,
