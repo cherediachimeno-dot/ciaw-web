@@ -440,7 +440,8 @@ def split_home(body,lang,t):
     stats=block(t('CIAW at a glance|CIAW en cifras|CIAW en xifres'),'<div class="facts">'+''.join(
         f'<a href="{path(k,lang)}"><b>{n}</b>{t(c)}</a>' for k,n,c in [
         ('people',5,'Team members and associates|Miembros y colaboradores|Membres i col·laboradors'),
-        ('journal',len(re.findall(r'class="board-name"',boards)),'Editorial and advisory board members|Miembros de los consejos editorial y asesor|Membres dels consells editorial i assessor'),
+        ('journal',15,'Editorial board members|Miembros del consejo editorial|Membres del consell editorial'),
+        ('journal',19,'Advisory board members|Miembros del consejo asesor|Membres del consell assessor'),
         ('research',6,'Selected publications|Publicaciones seleccionadas|Publicacions seleccionades'),
         ('neurodiversity',1,'Teaching innovation project|Proyecto de innovación docente|Projecte d’innovació docent'),
         ('events',5,'Archived events|Actividades archivadas|Activitats arxivades')])+'</div>'+link('report','2025–2026 · '+t(LABELS['report'])))
