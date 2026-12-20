@@ -97,3 +97,13 @@ html.large{font-size:125%}
  .mast,.jump,.filters,.end,#prefs{display:none!important}
  .milestone,.card{break-inside:avoid}
 }
+.rail .languages,.rail button,.rail .brand{flex-shrink:0;white-space:nowrap}
+.large .rail{font-size:16px}
+.large .rail nav{row-gap:0}
+@media(min-width:1331px){.large .rail nav{column-gap:13px}}
+@media(max-width:370px){
+ .rail,.large .rail{gap:5px;font-size:13px}
+ .rail .languages{gap:5px}
+ .rail .brand img{width:72px}
+}
+body{overflow-x:clip}

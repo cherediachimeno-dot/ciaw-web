@@ -524,12 +524,12 @@ def main():
     for lang in LANGS:
         def t(s):
             return s.split('|')[LANGS.index(lang)] if '|' in s else s
-        for template in sorted((ROOT/'scripts/templates').glob('*.html')):
-            key=template.stem
+        for template in sorted((ROOT/'scripts/templates').glob('*.html.in')):
+            key=template.stem.removesuffix('.html')
             if key=='seminar-2026' and lang!='en':
                 continue
             raw=template.read_text('utf-8')
-            source=raw if lang=='en' else localize(raw,template.name,lang)
+            source=raw if lang=='en' else localize(raw,template.stem,lang)
             body=re.search('<main[^>]*>(.*?)</main>',source,re.S)[1]
             parts=split_home(body,lang,t) if key=='index' else {key:enhance(key,body,t)}
             for k,content in parts.items():
