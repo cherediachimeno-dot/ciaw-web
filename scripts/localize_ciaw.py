@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""Build full Catalan and Spanish CIAW websites from exact English HTML sources.
-
-Source of truth: English pages. Every section, asset and script is retained.
-Human-authored translations are stored in locales/translations.json.
-Run: python scripts/localize_ciaw.py
+"""Build the multilingual site from scripts/templates and locales/translations.json.
+Run python scripts/localize_ciaw.py before committing the generated HTML and assets.
 """
 import json
 import re
@@ -279,10 +276,6 @@ def localize(source, page, lang):
                             'property="og:url" content="https://ciaw.es/'+destination+'"')
         html = html.replace('property="og:title" content="CIAW | Center for Innovation in Ancient Worlds"',
                             'property="og:title" content="'+TITLES[page][lang=='ca']+'"')
-        html = html.replace('const seminarState=document.getElementById(\'seminar-state\');',
-                            "const seminarState=document.getElementById('seminar-state');")
-        html = html.replace("seminarState.textContent='PAST SEMINAR · L’ANTIGUITAT AL MÓN ACTUAL II'",
-                            "seminarState.textContent='"+('SEMINARIO CELEBRADO' if lang=='es' else 'SEMINARI CELEBRAT')+" · L’ANTIGUITAT AL MÓN ACTUAL II'")
     elif page == 'game-studies.html':
         html = html.replace('property="og:url" content="https://ciaw.es/game-studies.html"',
                             'property="og:url" content="https://ciaw.es/'+destination+'"')
@@ -315,25 +308,254 @@ def structure_signature(html):
     return sections, len(images), len(re.findall(r'<article\b',html)),len(re.findall(r'<details\b',html))
 
 
-def main():
-    total = 0
-    for page, targets in PAGE_NAMES.items():
-        source = (ROOT / page).read_text('utf-8')
-        sig = structure_signature(source)
-        for lang, dest in targets.items():
-            html = localize(source, page, lang)
-            parity = structure_signature(html)
-            if sig != parity:
-                raise AssertionError(f'Structure mismatch {page} → {dest}: {sig} vs {parity}')
-            if re.findall(r'<a\b[^>]*href="#([^"]+)"', html):
-                ids = set(re.findall(r'\bid="([^"]+)"',html))
-                broken = set(re.findall(r'<a\b[^>]*href="#([^"]+)"',html)) - ids
-                if broken: raise AssertionError(f'Broken anchors {dest}: {broken}')
-            (ROOT / dest).write_text(html,'utf-8')
-            print(f'BUILT {dest}: {len(html)} characters · {len(sig[0])} sections · {sig[1]} images · {sig[2]} articles')
-            total+=1
-    print('OK: all',total,'localized pages have structural parity with their English originals.')
 
+from html import escape
+
+
+LANGS = ('en', 'es', 'ca')
+EXTRA = ('about','people','neurodiversity','events','collaborate','journal','report')
+LABELS = {
+ 'index':'Home|Inicio|Inici', 'about':'About|El centro|El centre',
+ 'people':'People|Equipo|Equip','research':'Research|Investigación|Recerca',
+ 'journal':'AI &amp; Antiquity', 'game-studies':'Game Studies',
+ 'neurodiversity':'Neurodiversity|Neurodiversidad|Neurodiversitat',
+ 'events':'Events|Actividades|Activitats','resources':'Resources|Recursos|Recursos',
+ 'collaborate':'Collaborate|Colabora|Col·labora','privacy':'Privacy|Privacidad|Privacitat',
+ 'report':'Activity report|Memoria de actividad|Memòria d’activitat',
+ 'seminar-2026':'Seminar|Seminario|Seminari'}
+ANCHORS = {'contact':'collaborate','outputs':'research','teaching-resources':'resources',
+           'archeion':'about','game-studies':'game-studies','journal':'journal',
+           'about':'about','people':'people','neurodiversity':'neurodiversity','events':'events'}
+BASE = 'https://ciaw.es/'
+
+def path(key,lang):
+    if key=='index':
+        return 'index.html' if lang=='en' else lang+'.html'
+    if key=='seminar-2026' and lang!='en':
+        return path('events',lang)+'#seminar'
+    return ('assets/' if key in EXTRA else '')+key+('' if lang=='en' else '-'+lang)+'.html'
+
+def url(key,lang):
+    name=path(key,lang)
+    return BASE+('' if name=='index.html' else name)
+
+def shell(key,lang,t,content,source=''):
+    label=lambda k:t(LABELS[k])
+    title=label(key)+' · CIAW'
+    desc=t(DESCS.get(key,'Center for Innovation in Ancient Worlds'))
+    if source:
+        head=source.split('<head>')[1].split('</head>')[0]
+        head=re.sub(r'<link rel="alternate"[^>]*>','',head)
+    else:
+        head=f'''<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title><meta name="description" content="{escape(desc)}">
+<link rel="canonical" href="{url(key,lang)}"><link rel="icon" href="favicon-32.png">
+<link rel="stylesheet" href="assets/home.css">'''
+    for prop,value in [('title',re.search('<title>(.*?)</title>',head)[1]),('url',url(key,lang)),
+                       ('image',BASE+'assets/ciaw-social.png'),('type','website'),
+                       ('description',re.search('name="description" content="([^"]+)',head)[1])]:
+        if f'property="og:{prop}"' not in head:
+            head+=f'\n<meta property="og:{prop}" content="{value}">'
+    if key!='seminar-2026':
+        for code in (*LANGS,'x-default'):
+            head+=f'\n<link rel="alternate" hreflang="{code}" href="{url(key,code if code in LANGS else "en")}">'
+    links=''
+    for k in list(LABELS)[1:10]:
+        current=' aria-current="page"' if key==k else ''
+        links+=f'<a href="{path(k,lang)}"{current}>{label(k)}</a>\n'
+    switch=''.join(f'<a lang="{l}" hreflang="{l}" href="{path(key,l)}">{l.upper()}</a>' if l!=lang else f'<strong>{l.upper()}</strong>' for l in LANGS)
+    foot=''.join(f'<a href="{path(k,lang)}">{label(k)}</a>' for k in ['about','people','report','events','collaborate','privacy'])
+    options=['Larger type|Letra grande|Lletra gran','More line spacing|Más interlineado|Més interlineat',
+             'High contrast|Alto contraste|Contrast alt','Reduce motion|Reducir movimiento|Redueix el moviment',
+             'Simple view|Vista sencilla|Vista senzilla']
+    controls=''.join(f'<label><input type="checkbox" value="{v}"> {t(o)}</label>' for v,o in zip(['large','space','contrast','still','plain'],options))
+    reading=t('Reading preferences|Preferencias de lectura|Preferències de lectura')
+    html=f'''<!doctype html>
+<html lang="{lang}"><head>{head.strip()}
+<link rel="stylesheet" href="assets/site.css"><script defer src="assets/site.js"></script></head>
+<body class="page-{key} {'gs-page' if key=='game-studies' else ('privacy-page' if key=='privacy' else '')}">
+<a class="jump" href="#content">{t('Skip to content|Saltar al contenido|Ves al contingut')}</a>
+<header class="mast"><div class="rail">
+<a href="{path('index',lang)}" class="brand"><img src="assets/ciaw-header-logo.png" alt="CIAW · {label('index')}"></a>
+<button id="toggle" aria-expanded="false" aria-controls="sections" hidden>☰ {t('Menu|Menú|Menú')}</button>
+<nav id="sections" aria-label="{t('Main menu|Menú principal|Menú principal')}">{links}</nav>
+<div class="languages">{switch}</div>
+<button id="read" aria-label="{reading}" aria-haspopup="dialog" hidden>Aa</button>
+</div></header>
+<dialog id="prefs" aria-labelledby="prefs-title"><form method="dialog">
+<h2 id="prefs-title">{reading}</h2>{controls}
+<p>{t('Saved only in this browser.|Se guardan solo en este navegador.|Es desen només en aquest navegador.')}</p>
+<button type="button" id="reset">{t('Reset|Restablecer|Restableix')}</button> <button>{t('Close|Cerrar|Tanca')}</button></form></dialog>
+<main id="content" tabindex="-1" class="{'privacy-main' if key=='privacy' else ''}">{content}</main>
+<footer class="end"><div><strong>CIAW · Center for Innovation in Ancient Worlds</strong>
+<p>{t('Independent academic initiative · Catalonia · Founded in 2025|Iniciativa académica independiente · Cataluña · Fundada en 2025|Iniciativa acadèmica independent · Catalunya · Fundada el 2025')}</p>{foot}</div></footer>
+</body></html>'''
+    if key in EXTRA:
+        html=re.sub(r'((?:href|src)=")(?!https?:|#|mailto:|/)',r'\1../',html)
+    return html
+
+DESCS={
+ 'about':'CIAW, its academic independence and public outreach through Archeion.|CIAW, su independencia académica y la divulgación a través de Archeion.|CIAW, la seva independència acadèmica i la divulgació a través d’Archeion.',
+ 'people':'The CIAW team and research associates.|Equipo e investigadores colaboradores de CIAW.|Equip i investigadors col·laboradors de CIAW.',
+ 'neurodiversity':'Inclusive assessment and teaching in Ancient Studies.|Evaluación y docencia inclusivas en Ciencias de la Antigüedad.|Avaluació i docència inclusives en Ciències de l’Antiguitat.',
+ 'events':'Seminars and programmes in Ancient Studies.|Seminarios y programas de Historia Antigua.|Seminaris i programes d’Història Antiga.',
+ 'journal':'Diamond open access journal, issues and editorial boards.|Revista de acceso abierto diamante, números y consejos editoriales.|Revista d’accés obert diamant, números i consells editorials.',
+ 'collaborate':'Propose academic collaborations or contact the journal.|Propón colaboraciones académicas o contacta con la revista.|Proposa col·laboracions acadèmiques o contacta amb la revista.',
+ 'report':'Selected activities and publications, 2025–2026.|Selección de actividades y publicaciones, 2025–2026.|Selecció d’activitats i publicacions, 2025–2026.'}
+
+def split_home(body,lang,t):
+    sections={m[1]:m[0] for m in re.finditer(r'<section id="([^"]+)".*?</section>',body,re.S)}
+    hero=re.search(r'<section class="hero".*?</section>',body,re.S)[0]
+    def link(k,txt=None):
+        return f'<a class="route" href="{path(k,lang)}">{txt or t(LABELS[k])} →</a>'
+    def block(heading,copy):
+        return f'<div class="feature"><h2>{heading}</h2>{copy}</div>'
+    def promote(s):
+        return s.replace('<h2','<h1',1).replace('</h2>','</h1>',1)
+    def take(name,s):
+        return re.search('<div class="'+name+'".*?(?=\\n  <div class="governance-note"|\\n </div>\\s*</section>)',s,re.S)[0]
+    people=sections['people']
+    boards=take('journal-board-directory',people)
+    governance=take('governance-note',people)
+    people=people.replace(boards,'').replace(governance,'')
+    people=people.replace('<div class="profile-links">','<div class="profile-links"><a href="https://uab.academia.edu/CarlosHerediaChimeno" rel="noopener noreferrer" target="_blank">Academia.edu ↗</a>',1)
+    events=sections['events'].replace('event-upcoming','event-archive').replace('<article class="event-entry event-archive','<article id="seminar" class="event-entry event-archive')
+    events=re.sub('<span class="event-state" id="seminar-state">.*? · ', '<span class="event-state event-past">'+t('PAST SEMINAR|SEMINARIO CELEBRADO|SEMINARI CELEBRAT')+' · ',events)
+    highlights=re.sub(r'<a class="highlight-tile" href="#events">.*?</a>',f'''<a class="highlight-tile" href="{path('resources',lang)}">
+<span class="highlight-tag">{t('OPEN RESOURCES|RECURSOS ABIERTOS|RECURSOS OBERTS')}</span>
+<strong>{t('Three teaching guides|Tres guías docentes|Tres guies docents')}</strong>
+<span>{t('Inclusion, evidence and AI literacy|Inclusión, fuentes y uso crítico de la IA|Inclusió, fonts i ús crític de la IA')}</span><span class="highlight-arrow" aria-hidden="true">→</span></a>''',sections['highlights'],flags=re.S)
+    for k in ['research','game-studies']:
+        hero=hero.replace('<div><strong>',f'<a class="hero-pillar" href="{path(k,lang)}"><strong>',1).replace('</span></div>','</span></a>',1)
+    stats=block(t('CIAW at a glance|CIAW en cifras|CIAW en xifres'),'<div class="facts">'+''.join(
+        f'<a href="{path(k,lang)}"><b>{n}</b>{t(c)}</a>' for k,n,c in [
+        ('people',5,'Team members and associates|Miembros y colaboradores|Membres i col·laboradors'),
+        ('research',2,'Selected articles|Artículos seleccionados|Articles seleccionats'),
+        ('resources',3,'Teaching guides|Guías docentes|Guies docents'),
+        ('events',2,'Archived events|Actividades archivadas|Activitats arxivades')])+'</div>'+link('report','2025–2026 · '+t(LABELS['report'])))
+    neuro=block(t('One assessment, several ways to respond|Una evaluación, varias formas de responder|Una avaluació, diverses maneres de respondre'),
+        '<p>'+t('In Forgotten Voices in Antiquity (GI517492), the teaching framework evolved towards flexible pathways open to everyone. Try this exercise with a Roman inscription.|En Forgotten Voices in Antiquity (GI517492), el modelo docente evolucionó hacia itinerarios flexibles abiertos a todo el alumnado. Prueba esta actividad con una inscripción romana.|A Forgotten Voices in Antiquity (GI517492), el model docent va evolucionar cap a itineraris flexibles oberts a tot l’alumnat. Prova aquesta activitat amb una inscripció romana.')+'</p><ol>'+
+        ''.join('<li>'+t(s)+'</li>' for s in [
+        'Identify who commissioned the inscription and whose voice is missing.|Identifica quién encargó la inscripción y qué voces faltan.|Identifica qui va encarregar la inscripció i quines veus hi falten.',
+        'Choose an annotated transcription or an audio commentary with a bibliography.|Elige entre una transcripción anotada y un comentario de audio con bibliografía.|Tria entre una transcripció anotada i un comentari d’àudio amb bibliografia.',
+        'Use the same criteria for both formats. Assess context, textual evidence and the limits of interpretation.|Aplica los mismos criterios en ambos formatos. Valora el contexto, las pruebas textuales y los límites de la interpretación.|Aplica els mateixos criteris en tots dos formats. Valora el context, les proves textuals i els límits de la interpretació.'])+'</ol>'+link('research')+link('collaborate'))
+    report='<div class="feature"><h1>'+t(LABELS['report'])+' · 2025–2026</h1><p>'+t('Selected milestones since CIAW was founded in Catalonia in 2025.|Hitos desde la fundación de CIAW en Cataluña en 2025.|Fites des de la fundació de CIAW a Catalunya el 2025.')+'</p>'
+    for when,k,txt in [('2025–26','research','Forgotten Voices in Antiquity · GI517492'),('06.05.26','events',t('Innovation and Technology in Ancient History Education|Innovación y tecnología en la enseñanza de la Historia Antigua|Innovació i tecnologia en la docència de la Història Antiga')),('09.2026','journal','AI &amp; Antiquity 2.2 · Neurodiversity and Antiquity'),('24.11.26','events','Antiguitat, extrema dreta i xarxes socials'),('2026','resources','CIAW Teaching Infographics · Zenodo')]:
+        report+=f'<div class="milestone"><strong>{when}</strong>{link(k,txt)}</div>'
+    report+='</div>'
+    return {'index':hero.replace('↓','→')+highlights+sections['priorities']+sections['outputs']+stats,
+        'about':promote(sections['about'])+'<div class="container">'+governance+'</div>'+sections['archeion']+stats,
+        'people':promote(people)+block('AI &amp; Antiquity',link('journal',t('Editorial and advisory boards|Consejos editorial y asesor|Consells editorial i assessor'))),
+        'journal':promote(sections['journal'])+sections['game-studies']+'<div class="container boards">'+boards.replace('<h3','<h2').replace('</h3>','</h2>').replace('<h4','<h3').replace('</h4>','</h3>')+'</div>',
+        'neurodiversity':promote(sections['neurodiversity'])+neuro+sections['teaching-resources'],
+        'events':promote(events),'collaborate':promote(sections['contact']),'report':report}
+
+
+GAMES=[
+('Civilization VII','Empire|Imperio|Imperi','Which rewards encourage a player governing Rome to expand? Compare them with Roman justifications for war.|¿Qué recompensas incentivan la expansión al gobernar Roma? Compáralas con las justificaciones romanas de la guerra.|Quines recompenses incentiven l’expansió en governar Roma? Compara-les amb les justificacions romanes de la guerra.'),
+('Age of Empires II','Economy|Economía|Economia','What is lost when tribute becomes a transfer of resources? Compare an in-game exchange with an Athenian tribute list.|¿Qué se pierde al convertir el tributo en una transferencia de recursos? Compara un intercambio del juego con una lista tributaria ateniense.|Què es perd en convertir el tribut en una transferència de recursos? Compara un intercanvi del joc amb una llista tributària atenesa.'),
+('Pompeii: The Legacy','Cities|Ciudades|Ciutats','Who can decide what to rebuild after the eruption of AD 79? Identify where the reconstruction departs from the archaeological record.|¿Quién decide qué se reconstruye tras la erupción del 79 d. C.? Identifica dónde se aparta la reconstrucción del registro arqueológico.|Qui decideix què es reconstrueix després de l’erupció del 79 dC? Identifica on s’allunya la reconstrucció del registre arqueològic.'),
+('World of Warcraft','Memory|Memoria|Memòria','How do ruins and quest texts establish a chronology for an invented world?|¿Cómo construyen las ruinas y los textos de las misiones la cronología de un mundo inventado?|Com construeixen les ruïnes i els textos de les missions la cronologia d’un món inventat?'),
+('Ragnarok Online','Memory|Memoria|Memòria','How does the contrast between a living city and a ruined settlement invite players to imagine the past?|¿Cómo invita el contraste entre una ciudad habitada y un asentamiento en ruinas a imaginar el pasado?|Com convida el contrast entre una ciutat habitada i un assentament en ruïnes a imaginar el passat?')]
+
+GUIDES=[
+'The original diagram pairs a structured route (short forms, checklists and planning prompts) with a creative route (audio, posters or diaries). Both require historical evidence and feedback. In the revised framework, everyone can choose either route regardless of diagnosis.|El esquema original combina una vía estructurada (formularios breves, listas de control y pautas de planificación) y otra creativa (audios, pósteres o diarios). Ambas exigen pruebas históricas y retroalimentación. En el modelo revisado, cada estudiante elige con independencia del diagnóstico.|L’esquema original combina una via estructurada (formularis breus, llistes de control i pautes de planificació) i una de creativa (àudios, pòsters o diaris). Totes dues exigeixen proves històriques i retorn docent. En el model revisat, cada estudiant tria independentment del diagnòstic.',
+'Start with a historical perspective missing from the usual narrative. Ask students to examine an AI-generated portrayal, identify modern assumptions and compare claims against primary sources. Record prompts, corrections and evidence. Offer flexible formats and assess reasoning.|Parte de una perspectiva histórica ausente del relato habitual. Pide al alumnado que examine una recreación generada por IA, identifique supuestos modernos y contraste las afirmaciones con fuentes primarias. Documenta instrucciones, correcciones y pruebas. Ofrece formatos flexibles y evalúa la argumentación.|Parteix d’una perspectiva històrica absent del relat habitual. Demana a l’alumnat que examini una recreació generada per IA, identifiqui supòsits moderns i contrasti les afirmacions amb fonts primàries. Documenta instruccions, correccions i proves. Ofereix formats flexibles i avalua l’argumentació.',
+'A plausible citation may be invented. Locate the publication, check the passage in context and document discrepancies. Practise on low-stakes examples. Distinguish mistakes from deliberate fraud, review the evidence and allow a response before drawing conclusions.|Una cita verosímil puede ser inventada. Localiza la publicación, comprueba el pasaje en contexto y documenta las discrepancias. Practica con ejemplos sin repercusión en la nota. Distingue el error del fraude deliberado, revisa las pruebas y permite una respuesta antes de sacar conclusiones.|Una citació versemblant pot ser inventada. Localitza la publicació, comprova el passatge en context i documenta les discrepàncies. Practica amb exemples sense repercussió en la nota. Distingeix l’error del frau deliberat, revisa les proves i permet una resposta abans de treure conclusions.']
+
+RECORDS=[
+('Same Standards, Different Pathways: Forgotten Voices, Neurodiversity, and Critical AI Literacy in Ancient History Teaching','Arrayás Morales, Isaías and Heredia Chimeno, Carlos','AI & Antiquity','10.64946/aiantiquity.v2i2.005'),
+('Flipped learning and AI-supported itineraries for neurodivergent learners: a case study in ancient history','Heredia Chimeno, Carlos','Journal of Classics Teaching','10.1017/S2058631026100956'),
+('CIAW Teaching Infographics: Inclusive Learning, Critical AI Literacy, and Responsible Knowledge Practices','','Zenodo','10.5281/zenodo.21763472')]
+
+def citation(i):
+    title,authors,journal,doi=RECORDS[i]
+    names=authors.split(' and ') if authors else []
+    fields={'title':'{'+title+'}','year':'2026','doi':doi,'url':'https://doi.org/'+doi}
+    if names:
+        fields.update(author=authors,journal=journal)
+    else:
+        fields.update(publisher=journal,editor='{Center for the Innovation in Ancient Worlds} and Heredia Chimeno, Carlos')
+    if i==0:
+        fields.update(volume='2',number='2',pages='70--94')
+    bib='@'+('article' if names else 'misc')+'{ciaw2026'+str(i)+',\n'+',\n'.join('  '+k+' = {'+v.replace('&',r'\&')+'}' for k,v in fields.items())+'\n}\n'
+    ris=['TY  - '+('JOUR' if names else 'GEN'),'TI  - '+title,*['AU  - '+n for n in names],('JO' if names else 'PB')+'  - '+journal,'PY  - 2026','DO  - '+doi,'UR  - '+fields['url']]
+    if i==2:
+        ris+=['ED  - Center for the Innovation in Ancient Worlds','ED  - Heredia Chimeno, Carlos']
+    if i==0:
+        ris+=['VL  - 2','IS  - 2','SP  - 70','EP  - 94']
+    links=''
+    for ext,record,label in [('bib',bib,'BibTeX'),('ris','\n'.join(ris+['ER  - ','']),'RIS')]:
+        file=f'assets/ciaw-2026-{i+1}.{ext}'
+        (ROOT/file).write_text(record,encoding='utf-8')
+        links+=f'<a download href="{file}" aria-label="{label} · {escape(title)}">{label} ↓</a>'
+    return '<div class="exports">'+links+'</div>'
+
+def filters(t,keys):
+    return '<div class="filters" hidden>'+''.join(f'<label>{t(k)}<select><option value="">{t("All|Todo|Tot")}</option></select></label>' for k in keys)+f'<button type="button">{t("Reset|Restablecer|Restableix")}</button><output aria-live="polite"></output></div>'
+
+def enhance(k,body,t):
+    if k=='research':
+        controls=filters(t,['Year|Año|Any','Author or editor|Autoría o edición|Autoria o edició','Area|Área|Àmbit','Type|Tipo|Tipus','Access|Acceso|Accés'])
+        cards=re.findall('<article .*?</article>',body,re.S)
+        for i,card in enumerate(cards):
+            authors=['Isaías Arrayás Morales;Carlos Heredia Chimeno','Carlos Heredia Chimeno','CIAW;Carlos Heredia Chimeno'][i]
+            areas=t('Neurodiversity|Neurodiversidad|Neurodiversitat')+';'+t('AI literacy|Alfabetización en IA|Alfabetització en IA')
+            kind=t('Article|Artículo|Article' if i<2 else 'Teaching materials|Material docente|Material docent')
+            access=t('Open|Abierto|Obert')
+            data=f'2026|{authors}|{areas}|{kind}|{access}'
+            revised=card.replace('<article ',f'<article data-tags="{data}" ').replace('</article>',f'<p class="doi">DOI · {RECORDS[i][3]}</p>'+citation(i)+'</article>')
+            body=body.replace(card,revised)
+        body=body.replace('<div class="grid">',f'<h2>{t("Publications and materials|Publicaciones y materiales|Publicacions i materials")}</h2>'+controls+'<div class="grid">')
+    if k=='game-studies':
+        cases='<section id="cases" class="feature"><h2>'+t('Games in the classroom|Videojuegos en el aula|Videojocs a l’aula')+'</h2><p>'+t('Five prompts for comparative analysis. Choose a theme to explore.|Cinco propuestas de análisis comparado. Elige un tema para explorar.|Cinc propostes d’anàlisi comparada. Tria un tema per explorar.')+'</p>'+filters(t,['Theme|Tema|Tema'])+'<div class="cases">'
+        for name,tag,question in GAMES:
+            cases+=f'<article data-tags="{t(tag)}"><small>{t(tag)}</small><h3>{name}</h3><p>{t(question)}</p></article>'
+        body=body.replace('<section id="playing"',cases+'</div></section><section id="playing"').replace('<a href="#playing">',f'<a href="#cases">{t("Cases|Casos|Casos")}</a><a href="#playing">')
+    if k=='resources':
+        snippets=iter(GUIDES)
+        body=re.sub('</article>',lambda m:'<details><summary>'+t('Text summary|Resumen en texto|Resum en text')+'</summary><p>'+t(next(snippets))+'</p></details></article>',body)
+    if k=='privacy':
+        body=body.replace('</h1>','</h1><p>'+t('Reading preferences are stored locally in this browser when changed. Reset them in the Aa menu to remove them.|Al cambiar las preferencias de lectura, se guardan en este navegador. Restablécelas en el menú Aa para eliminarlas.|En canviar les preferències de lectura, es desen en aquest navegador. Restableix-les al menú Aa per eliminar-les.')+'</p>',1)
+    return body
+
+def main():
+    pages={}
+    for lang in LANGS:
+        def t(s):
+            return s.split('|')[LANGS.index(lang)] if '|' in s else s
+        for template in sorted((ROOT/'scripts/templates').glob('*.html.in')):
+            key=template.stem.removesuffix('.html')
+            if key=='seminar-2026' and lang!='en':
+                continue
+            raw=template.read_text('utf-8')
+            source=raw if lang=='en' else localize(raw,template.stem,lang)
+            body=re.search('<main[^>]*>(.*?)</main>',source,re.S)[1]
+            parts=split_home(body,lang,t) if key=='index' else {key:enhance(key,body,t)}
+            for k,content in parts.items():
+                for anchor,target in ANCHORS.items():
+                    dest=path(target,lang)+('#archeion' if anchor=='archeion' else '')
+                    content=re.sub(r'href="(?:(?:index|ca|es)\.html)?#'+anchor+'"',f'href="{dest}"',content)
+                result=shell(k,lang,t,content,source if k==key else '')
+                pages[path(k,lang)]=result
+    for name,page in pages.items():
+        ids=re.findall(r'\bid="([^"]+)"',page)
+        assert len(set(ids))==len(ids) and page.count('<h1')==1,name
+        for href in re.findall(r'href="([^"]+)"',page):
+            if href.startswith(('https:','mailto:','http:')):
+                continue
+            dest,_,frag=href.partition('#')
+            dest=dest.removeprefix('../') or name
+            if dest.endswith('.html'):
+                assert dest in pages,(name,href)
+                assert not frag or f'id="{frag}"' in pages[dest],(name,href)
+        (ROOT/name).write_text(page+'\n',encoding='utf-8')
+    sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for name in sorted(pages):
+        sitemap.append(' <url><loc>'+BASE+('' if name=='index.html' else name)+'</loc></url>')
+    (ROOT/'sitemap.xml').write_text('\n'.join(sitemap+['</urlset>','']),encoding='utf-8')
+    print(f'Validated {len(pages)} static pages.')
 
 if __name__=='__main__':
     main()
+
