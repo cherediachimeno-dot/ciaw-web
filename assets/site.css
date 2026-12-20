@@ -107,3 +107,5 @@ html.large{font-size:125%}
  .rail .brand img{width:72px}
 }
 body{overflow-x:clip}
+.page-index .hero .gradient-text{background-image:linear-gradient(125deg,#92caff,#c7bbff)}
+@media(forced-colors:active){.gradient-text{-webkit-text-fill-color:currentColor!important}}
