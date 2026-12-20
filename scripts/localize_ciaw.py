@@ -441,7 +441,7 @@ def split_home(body,lang,t):
         f'<a href="{path(k,lang)}"><b>{n}</b>{t(c)}</a>' for k,n,c in [
         ('people',5,'Team members and associates|Miembros y colaboradores|Membres i col·laboradors'),
         ('research',6,'Selected publications|Publicaciones seleccionadas|Publicacions seleccionades'),
-        ('resources',3,'Teaching guides|Guías docentes|Guies docents'),
+        ('neurodiversity',1,'Teaching innovation project|Proyecto de innovación docente|Projecte d’innovació docent'),
         ('events',5,'Archived events|Actividades archivadas|Activitats arxivades')])+'</div>'+link('report','2025–2026 · '+t(LABELS['report'])))
     neuro=block(t('One assessment, several ways to respond|Una evaluación, varias formas de responder|Una avaluació, diverses maneres de respondre'),
         '<p>'+t('In Forgotten Voices in Antiquity (GI517492), the teaching framework evolved towards flexible pathways open to everyone. Try this exercise with a Roman inscription.|En Forgotten Voices in Antiquity (GI517492), el modelo docente evolucionó hacia itinerarios flexibles abiertos a todo el alumnado. Prueba esta actividad con una inscripción romana.|A Forgotten Voices in Antiquity (GI517492), el model docent va evolucionar cap a itineraris flexibles oberts a tot l’alumnat. Prova aquesta activitat amb una inscripció romana.')+'</p><ol>'+
