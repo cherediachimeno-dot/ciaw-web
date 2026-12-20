@@ -1,7 +1,5 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"/>
+<html lang="es"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>Game Studies y Antigüedad | CIAW</title>
 <meta name="description" content="Cómo estudia CIAW la representación del pasado en los videojuegos: autoridad histórica, simulación, recepción clásica y memoria cultural."/>
@@ -18,45 +16,38 @@
 <meta property="og:image" content="https://ciaw.es/assets/ciaw-social.png"/>
 <meta name="twitter:card" content="summary_large_image"/>
 
-<link rel="alternate" hreflang="en" href="https://ciaw.es/game-studies.html"/>
-<link rel="alternate" hreflang="ca" href="https://ciaw.es/game-studies-ca.html"/>
-<link rel="alternate" hreflang="es" href="https://ciaw.es/game-studies-es.html"/>
-</head>
-<body class="gs-page">
-<a href="#gs-main" class="gs-skip">Saltar al contenido</a>
-<header class="ciaw-shared-header">
- <div class="container">
-  <nav class="ciaw-header-nav" aria-label="Navegación principal">
-   <a class="ciaw-header-brand" href="es.html" aria-label="Inicio de CIAW">
-    <img src="assets/ciaw-header-logo.png" alt="CIAW · Center for Innovation in Ancient Worlds" width="250" height="48" fetchpriority="high"/>
-   </a>
-   <div class="ciaw-header-links">
-    <a href="es.html#about">Quiénes somos</a>
-    <a href="research-es.html">Investigación y publicaciones</a>
-    <a href="es.html#journal">AI &amp; Antiquity</a>
-    <a href="game-studies-es.html" aria-current="page">Game Studies</a>
-    <a href="es.html#neurodiversity">Neurodiversidad</a>
-    <a href="es.html#events">Actividades y recursos</a>
-    <span class="ciaw-header-langs" aria-label="Idioma">
-     <a href="game-studies.html" lang="en">EN</a><a href="game-studies-ca.html" lang="ca">CA</a><span aria-current="page">ES</span>
-    </span>
-    <a class="ciaw-header-cta" href="es.html#contact">Colaborar</a>
-   </div>
-   <button id="ciaw-menu-toggle" type="button" class="ciaw-menu-toggle" aria-expanded="false" aria-controls="ciaw-mobile-menu" aria-label="Abrir el menú de navegación">☰</button>
-   <div id="ciaw-mobile-menu" class="ciaw-mobile-menu">
-    <a href="es.html#about">Quiénes somos</a>
-    <a href="research-es.html">Investigación y publicaciones</a>
-    <a href="es.html#journal">AI &amp; Antiquity</a>
-    <a href="game-studies-es.html" aria-current="page">Game Studies</a>
-    <a href="es.html#neurodiversity">Neurodiversidad</a>
-    <a href="es.html#events">Actividades y recursos</a>
-    <a class="ciaw-header-cta" href="es.html#contact">Colaborar</a>
-    <div class="ciaw-mobile-langs"><a href="game-studies.html" lang="en">EN</a> · <a href="game-studies-ca.html" lang="ca">Català</a> · <span aria-current="page">Castellano</span></div>
-   </div>
-  </nav>
- </div>
-</header>
-<main id="gs-main">
+
+
+
+
+<link rel="alternate" hreflang="en" href="https://ciaw.es/game-studies.html">
+<link rel="alternate" hreflang="es" href="https://ciaw.es/game-studies-es.html">
+<link rel="alternate" hreflang="ca" href="https://ciaw.es/game-studies-ca.html">
+<link rel="alternate" hreflang="x-default" href="https://ciaw.es/game-studies.html">
+<link rel="stylesheet" href="assets/site.css"><script defer src="assets/site.js"></script></head>
+<body class="page-game-studies gs-page">
+<a class="jump" href="#content">Saltar al contenido</a>
+<header class="mast"><div class="rail">
+<a href="es.html" class="brand"><img src="assets/ciaw-header-logo.png" alt="CIAW · Inicio"></a>
+<button id="toggle" aria-expanded="false" aria-controls="sections" hidden>☰ Menú</button>
+<nav id="sections" aria-label="Menú principal"><a href="assets/about-es.html">El centro</a>
+<a href="assets/people-es.html">Equipo</a>
+<a href="research-es.html">Investigación</a>
+<a href="assets/journal-es.html">AI &amp; Antiquity</a>
+<a href="game-studies-es.html" aria-current="page">Game Studies</a>
+<a href="assets/neurodiversity-es.html">Neurodiversidad</a>
+<a href="assets/events-es.html">Actividades</a>
+<a href="resources-es.html">Recursos</a>
+<a href="assets/collaborate-es.html">Colabora</a>
+</nav>
+<div class="languages"><a lang="en" hreflang="en" href="game-studies.html">EN</a><strong>ES</strong><a lang="ca" hreflang="ca" href="game-studies-ca.html">CA</a></div>
+<button id="read" aria-label="Preferencias de lectura" aria-haspopup="dialog" hidden>Aa</button>
+</div></header>
+<dialog id="prefs" aria-labelledby="prefs-title"><form method="dialog">
+<h2 id="prefs-title">Preferencias de lectura</h2><label><input type="checkbox" value="large"> Letra grande</label><label><input type="checkbox" value="space"> Más interlineado</label><label><input type="checkbox" value="contrast"> Alto contraste</label><label><input type="checkbox" value="still"> Reducir movimiento</label><label><input type="checkbox" value="plain"> Vista sencilla</label>
+<p>Se guardan solo en este navegador.</p>
+<button type="button" id="reset">Restablecer</button> <button>Cerrar</button></form></dialog>
+<main id="content" tabindex="-1" class="">
  <section class="gs-hero" aria-labelledby="gs-title">
   <div class="container gs-hero-grid">
    <div class="gs-hero-copy">
@@ -74,7 +65,7 @@
  </section>
 
  <nav class="gs-subnav" aria-label="En esta página">
-  <div class="container"><a href="#questions">Preguntas de investigación</a><a href="#approach">Métodos</a><a href="#perspectives">Perspectivas</a><a href="#playing">Playing Antiquity</a></div>
+  <div class="container"><a href="#questions">Preguntas de investigación</a><a href="#approach">Métodos</a><a href="#perspectives">Perspectivas</a><a href="#cases">Casos</a><a href="#playing">Playing Antiquity</a></div>
  </nav>
 
  <section id="questions" class="gs-section gs-questions" aria-labelledby="gs-questions-title">
@@ -133,7 +124,7 @@
   </div>
  </section>
 
- <section id="playing" class="gs-section gs-playing" aria-labelledby="gs-playing-title">
+ <section id="cases" class="feature"><h2>Videojuegos en el aula</h2><p>Cinco propuestas de análisis comparado. Elige un tema para explorar.</p><div class="filters" hidden><label>Tema<select><option value="">Todo</option></select></label><button type="button">Restablecer</button><output aria-live="polite"></output></div><div class="cases"><article data-tags="Imperio"><small>Imperio</small><h3>Civilization VII</h3><p>¿Qué recompensas incentivan la expansión al gobernar Roma? Compáralas con las justificaciones romanas de la guerra.</p></article><article data-tags="Economía"><small>Economía</small><h3>Age of Empires II</h3><p>¿Qué se pierde al convertir el tributo en una transferencia de recursos? Compara un intercambio del juego con una lista tributaria ateniense.</p></article><article data-tags="Ciudades"><small>Ciudades</small><h3>Pompeii: The Legacy</h3><p>¿Quién decide qué se reconstruye tras la erupción del 79 d. C.? Identifica dónde se aparta la reconstrucción del registro arqueológico.</p></article><article data-tags="Memoria"><small>Memoria</small><h3>World of Warcraft</h3><p>¿Cómo construyen las ruinas y los textos de las misiones la cronología de un mundo inventado?</p></article><article data-tags="Memoria"><small>Memoria</small><h3>Ragnarok Online</h3><p>¿Cómo invita el contraste entre una ciudad habitada y un asentamiento en ruinas a imaginar el pasado?</p></article></div></section><section id="playing" class="gs-section gs-playing" aria-labelledby="gs-playing-title">
   <div class="container gs-playing-grid">
    <div>
     <span class="gs-kicker">PUBLICACIONES E INTERCAMBIO ACADÉMICO</span>
@@ -152,21 +143,10 @@
  <section class="gs-contact" aria-label="Colaboración académica">
   <div class="container gs-contact-inner">
    <div><h2>¿Trabajas en este ámbito?</h2><p>Nos interesa intercambiar ideas con investigadores que trabajen sobre videojuegos, Antigüedad, recepción clásica y métodos de análisis. Los manuscritos destinados a la revista deben enviarse a través de la plataforma de <em>AI &amp; Antiquity</em>.</p></div>
-   <a class="gs-secondary" href="es.html#contact">Contactar con CIAW →</a>
+   <a class="gs-secondary" href="assets/collaborate-es.html">Contactar con CIAW →</a>
   </div>
  </section>
 </main>
-<footer class="site-foot">
- <div class="container"><span>CIAW · Iniciativa académica independiente con sede en Cataluña, España · Fundada en 2025</span><span><a href="es.html">Inicio</a><a href="research-es.html">Investigación</a><a href="es.html#people">Equipo</a><a href="privacy-es.html">Privacidad</a></span></div>
-</footer>
-<script>
-(function(){
-const btn=document.getElementById('ciaw-menu-toggle'),menu=document.getElementById('ciaw-mobile-menu');
-if(!btn||!menu)return;
-function toggle(state){menu.classList.toggle('active',state);btn.setAttribute('aria-expanded',String(state));btn.textContent=state?'✕':'☰';btn.setAttribute('aria-label',state?'Cerrar el menú de navegación':'Abrir el menú de navegación')}
-btn.addEventListener('click',()=>toggle(!menu.classList.contains('active')));
-menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>toggle(false)));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
-})();
-</script>
+<footer class="end"><div><strong>CIAW · Center for Innovation in Ancient Worlds</strong>
+<p>Iniciativa académica independiente · Cataluña · Fundada en 2025</p><a href="assets/about-es.html">El centro</a><a href="assets/people-es.html">Equipo</a><a href="assets/report-es.html">Memoria de actividad</a><a href="assets/events-es.html">Actividades</a><a href="assets/collaborate-es.html">Colabora</a><a href="privacy-es.html">Privacidad</a></div></footer>
 </body></html>
