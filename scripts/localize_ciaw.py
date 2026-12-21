@@ -549,6 +549,35 @@ def enhance(k,body,t):
         for name,tag,question in GAMES:
             cases+=f'<article data-tags="{t(tag)}"><small>{t(tag)}</small><h3>{name}</h3><p>{t(question)}</p></article>'
         body=body.replace('<section id="playing"',cases+'</div></section><section id="playing"').replace('<a href="#playing">',f'<a href="#cases">{t("Cases|Casos|Casos")}</a><a href="#playing">')
+        # Keep the symposium distinct from the manuscript call for Playing Antiquity.
+        symposium = f"""<section id="hgsa-2027" class="gs-section gs-symposium" aria-labelledby="gs-hgsa-title">
+  <div class="container">
+   <div class="gs-symposium-card">
+    <a class="gs-symposium-poster" href="assets/hgsa-2027-cfp.pdf" target="_blank" rel="noopener noreferrer">
+     <img src="assets/hgsa-2027-poster.webp" width="354" height="500" loading="lazy" decoding="async" alt="{t('HGSA 2027 Call for Papers poster|Cartel de la convocatoria HGSA 2027|Cartell de la convocatòria HGSA 2027')}"/>
+     <span>{t('View CFP (PDF) ↗|Ver convocatoria (PDF) ↗|Veure convocatòria (PDF) ↗')}</span>
+    </a>
+    <div class="gs-symposium-copy">
+     <span class="gs-kicker">{t('HGSA 2027 · INTERNATIONAL SYMPOSIUM · CALL FOR PAPERS|HGSA 2027 · SIMPOSIO INTERNACIONAL · CONVOCATORIA ABIERTA|HGSA 2027 · SIMPOSI INTERNACIONAL · CONVOCATÒRIA OBERTA')}</span>
+     <h2 id="gs-hgsa-title" lang="en">Visions of War and Empire</h2>
+     <p class="gs-symposium-name" lang="en">First International Symposium on Historical Game Studies and Antiquity</p>
+     <p>{t('Conflict, imperialism and resistance in historical videogames. We welcome proposals exploring how games represent, interpret and make the ancient world playable.|Conflicto, imperialismo y resistencia en los videojuegos históricos. Invitamos a presentar propuestas que exploren cómo los videojuegos representan, interpretan y convierten la Antigüedad en una experiencia jugable.|Conflicte, imperialisme i resistència en els videojocs històrics. Convidem a presentar propostes que explorin com els videojocs representen, interpreten i converteixen l’Antiguitat en una experiència jugable.')}</p>
+     <div class="gs-symposium-facts">
+      <div><span>{t('Symposium|Simposio|Simposi')}</span><strong><time datetime="2027-03-16">{t('16 March 2027|16 de marzo de 2027|16 de març de 2027')}</time></strong><small>09:00–14:00 CET</small></div>
+      <div><span>{t('Abstract deadline|Plazo de resúmenes|Termini de resums')}</span><strong><time datetime="2027-02-07">{t('7 February 2027|7 de febrero de 2027|7 de febrer de 2027')}</time></strong><small>{t('Up to 300 words|Hasta 300 palabras|Fins a 300 paraules')}</small></div>
+      <div><span>{t('Format|Formato|Format')}</span><strong>{t('Online · English|En línea · Inglés|En línia · Anglès')}</strong><small>{t('Free participation and attendance|Participación y asistencia gratuitas|Participació i assistència gratuïtes')}</small></div>
+     </div>
+     <p class="gs-symposium-organisers">{t('Organised by UAB and CIAW, in collaboration with Playing Antiquity – AI &amp; Antiquity.|Organizado por la UAB y CIAW, en colaboración con Playing Antiquity – AI &amp; Antiquity.|Organitzat per la UAB i el CIAW, en col·laboració amb Playing Antiquity – AI &amp; Antiquity.')}</p>
+     <div class="gs-actions"><a class="gs-primary" href="assets/hgsa-2027-cfp.pdf" target="_blank" rel="noopener noreferrer">{t('Read the symposium CFP ↗|Leer la convocatoria del simposio ↗|Llegir la convocatòria del simposi ↗')}</a><a class="gs-secondary" href="mailto:carlos.heredia@uab.cat?subject=HGSA%202027%20-%20Abstract%20submission">{t('Submit an abstract|Enviar un resumen|Enviar un resum')}</a><a class="gs-symposium-link" href="{t('assets/events.html|assets/events-es.html|assets/events-ca.html')}#hgsa-2027">{t('Event details →|Detalles del evento →|Detalls de l’esdeveniment →')}</a></div>
+    </div>
+   </div>
+  </div>
+ </section>
+"""
+        marker = '<section id="questions"'
+        assert body.count(marker) == 1
+        body = body.replace(marker, symposium + '\n ' + marker, 1)
+        body = body.replace('<a href="#questions">', f'<a href="#hgsa-2027">HGSA 2027</a><a href="#questions">', 1)
     if k=='resources':
         snippets=iter(GUIDES)
         body=re.sub('</article>',lambda m:'<details><summary>'+t('Text summary|Resumen en texto|Resum en text')+'</summary><p>'+t(next(snippets))+'</p></details></article>',body)

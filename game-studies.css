@@ -94,3 +94,30 @@
  .gs-subnav a{font-size:.8rem}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* HGSA 2027 — compact symposium call, separate from Playing Antiquity manuscripts. */
+.gs-symposium{padding:34px 0;background:#f8fafc;scroll-margin-top:165px}
+.gs-symposium-card{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:start;gap:28px;padding:26px 30px;background:#fff;border:1px solid #dce4ef;border-left:4px solid #4f46e5;border-radius:20px;box-shadow:0 8px 28px rgba(15,23,42,.045)}
+.gs-symposium-poster{display:block;width:100%;max-width:150px;border:1px solid #e0e7ef;border-radius:10px;overflow:hidden;text-decoration:none;background:#fff}
+.gs-symposium-poster img{display:block;width:100%;height:auto}
+.gs-symposium-poster span{display:block;text-align:center;padding:7px 5px;color:#1d4ed8;font-size:.75rem;font-weight:750}
+.gs-symposium-copy{min-width:0}
+.gs-symposium .gs-kicker{margin-bottom:8px;font-size:.68rem}
+.gs-symposium h2{font-size:clamp(1.55rem,2.7vw,2.2rem);margin-bottom:5px}
+.gs-symposium-copy p{font-size:.91rem;line-height:1.6;color:#53647b;margin:8px 0}
+.gs-symposium-copy .gs-symposium-name{font-weight:750;color:#27364e}
+.gs-symposium-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:17px 0}
+.gs-symposium-facts>div{display:grid;align-content:start;gap:3px;border:1px solid #e0e7ef;background:#f8fafc;border-radius:10px;padding:10px 12px}
+.gs-symposium-facts span{font-size:.72rem;font-weight:800;color:#475569}
+.gs-symposium-facts strong{font-size:.91rem;color:#1e293b;line-height:1.4}
+.gs-symposium-facts small{color:#53647b;line-height:1.45;font-size:.76rem}
+.gs-symposium .gs-symposium-organisers{font-size:.8rem}
+.gs-symposium .gs-actions{margin-top:14px;align-items:center;gap:9px}
+.gs-symposium-link{font-size:.83rem;font-weight:750;color:#1d4ed8}
+@media(max-width:680px){
+ .gs-symposium{padding:23px 0}
+ .gs-symposium-card{grid-template-columns:1fr;gap:17px;padding:19px}
+ .gs-symposium-poster{max-width:110px}
+ .gs-symposium-facts{grid-template-columns:1fr}
+ .gs-symposium .gs-actions{align-items:flex-start}
+}
